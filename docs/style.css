@@ -964,6 +964,215 @@ input[type="text"] {
 }
 
 
+/* ==================== Вакансии ==================== */
+
+#vc-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+#vc-map {
+  position: absolute;
+  inset: 0;
+  background: #f6f9fa;
+}
+
+#vc-map.leaflet-container {
+  font: inherit;
+}
+
+#vc-controls {
+  top: 16px;
+  left: 16px;
+  width: 300px;
+}
+
+#vc-controls .float-title {
+  margin-bottom: 12px;
+}
+
+.vc-metric-toggle {
+  display: flex;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.vc-metric {
+  flex: 1;
+  padding: 7px 10px;
+  border: none;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.vc-metric.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.vc-legend .legend-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+
+.vc-legend .legend-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.vc-legend .legend-bar span {
+  flex: 1;
+}
+
+.vc-legend .legend-ticks {
+  position: relative;
+  height: 16px;
+  margin-top: 4px;
+}
+
+.vc-legend .legend-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.vc-legend .legend-tick.first { transform: none; }
+.vc-legend .legend-tick.last { transform: translateX(-100%); }
+.vc-legend .legend-empty { font-size: 12px; color: var(--text-muted); }
+
+.vc-legend .legend-nodata {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.vc-legend .legend-nodata i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #e5e7eb;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.vc-note {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+#vc-summary {
+  left: 16px;
+  top: 232px;
+  width: 300px;
+}
+
+.vc-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.vc-stat {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f6f9fa;
+  border: 1px solid var(--panel-border);
+  min-width: 0;
+}
+
+.vc-stat-v {
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vc-stat-l {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+#vc-charts {
+  right: 16px;
+  bottom: 16px;
+  width: 420px;
+  padding: 14px 16px 10px;
+}
+
+.vc-chart-wrap {
+  position: relative;
+  height: 360px;
+}
+
+#vc-detail {
+  top: 16px;
+  right: 16px;
+  width: 420px;
+  max-height: calc(100% - 400px);
+  overflow-y: auto;
+}
+
+#vc-detail h2 {
+  margin: 0 28px 10px 0;
+  font-size: 16px;
+}
+
+.vc-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 12px 0 6px;
+}
+
+.vc-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.vc-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--panel-border);
+  font-size: 12.5px;
+}
+
+.vc-row-n { min-width: 0; }
+.vc-row-v { font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
+.vc-mut { color: #9aa3af; }
+
+@media (max-width: 900px) {
+  #vc-summary { display: none; }
+  #vc-charts { display: none; }
+  #vc-controls { width: calc(100% - 32px); }
+  #vc-detail { top: auto; bottom: 16px; left: 16px; right: 16px; width: auto; max-height: 45%; }
+}
+
+
 /* ==================== Шапка: «О базе данных», нижняя строка, окно ==================== */
 
 .tabbar-title[role="button"] { cursor: pointer; }
