@@ -233,33 +233,48 @@
 
   <!-- ==================== ВКЛАДКА: ВАКАНСИИ ==================== -->
   <div id="view-vacancies" class="view">
-    <div id="vc-stage">
-      <div id="vc-map"></div>
+    <div id="vc-page">
+      <header id="vc-head">
+        <h1>Вакансии креативных индустрий — 2023</h1>
+        <div class="vc-sub">Хороплет по муниципалитетам ДФО: число вакансий и медианная зарплата.</div>
+        <div class="vc-sub">Креативные индустрии — по классификации ОКВЭД от 21.12.2023.</div>
+      </header>
 
-      <div id="vc-controls" class="float-card">
-        <div class="float-title">Вакансии креативных индустрий · 2023</div>
-        <div class="vc-metric-toggle" role="group" aria-label="Показатель карты">
-          <button type="button" class="vc-metric active" data-metric="vacancies">Вакансии</button>
-          <button type="button" class="vc-metric" data-metric="salary">Медианная ЗП</button>
+      <div id="vc-layout">
+        <div class="vc-card">
+          <div class="vc-toolbar">
+            <div class="vc-seg" id="vc-metric-seg">
+              <button type="button" data-metric="vacancies" class="active">Вакансии</button>
+              <button type="button" data-metric="salary">Медианная ЗП</button>
+            </div>
+            <span class="vc-hint" id="vc-metric-hint"></span>
+          </div>
+          <div id="vc-map"></div>
+          <div class="vc-legend">
+            <span id="vc-leg-min">—</span>
+            <div class="vc-scale" id="vc-leg-scale"></div>
+            <span id="vc-leg-max">—</span>
+          </div>
+          <div id="vc-detail">
+            <h3 id="vc-detail-title"></h3>
+            <div class="vc-dl" id="vc-detail-body"></div>
+          </div>
         </div>
-        <div id="vc-legend" class="vc-legend"></div>
-        <p class="vc-note">Креативные индустрии — по классификации ОКВЭД от 21.12.2023.</p>
-      </div>
 
-      <aside id="vc-detail" class="float-card hidden">
-        <button type="button" id="vc-detail-close" class="rg-close" title="Закрыть">×</button>
-        <h2 id="vc-detail-name"></h2>
-        <div id="vc-detail-body"></div>
-      </aside>
-
-      <div id="vc-summary" class="float-card">
-        <div class="float-title">Сводка</div>
-        <div id="vc-summary-grid" class="vc-summary-grid"></div>
-      </div>
-
-      <div id="vc-charts" class="float-card">
-        <div class="float-title">Вакансии по индустриям КИ</div>
-        <div class="vc-chart-wrap"><canvas id="vc-industries"></canvas></div>
+        <div class="vc-side">
+          <div class="vc-card">
+            <h2>Сводка</h2>
+            <div class="vc-stats" id="vc-stats"></div>
+          </div>
+          <div class="vc-card">
+            <h2>Вакансии по индустриям КИ</h2>
+            <div class="vc-chartwrap"><canvas id="vc-ind-chart" height="360"></canvas></div>
+          </div>
+          <div class="vc-card">
+            <h2>Топ-12 городов по числу вакансий</h2>
+            <div class="vc-chartwrap"><canvas id="vc-city-chart" height="260"></canvas></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

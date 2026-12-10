@@ -966,212 +966,197 @@ input[type="text"] {
 
 /* ==================== Вакансии ==================== */
 
-#vc-stage {
-  position: relative;
+#vc-page {
   flex: 1;
   min-width: 0;
   height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #f4f6f8;
 }
 
-#vc-map {
-  position: absolute;
-  inset: 0;
-  background: #f6f9fa;
+#vc-head {
+  padding: 16px 22px;
+  background: #fff;
+  border-bottom: 1px solid var(--panel-border);
 }
 
-#vc-map.leaflet-container {
-  font: inherit;
+#vc-head h1 {
+  margin: 0 0 2px;
+  font-size: 19px;
 }
 
-#vc-controls {
-  top: 16px;
-  left: 16px;
-  width: 300px;
+.vc-sub {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 2px;
 }
 
-#vc-controls .float-title {
-  margin-bottom: 12px;
+#vc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 430px;
+  gap: 14px;
+  padding: 14px;
+  align-items: start;
 }
 
-.vc-metric-toggle {
-  display: flex;
+.vc-card {
+  background: #fff;
   border: 1px solid var(--panel-border);
   border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(20, 40, 70, 0.08);
+}
+
+.vc-card h2 {
+  margin: 0;
+  padding: 12px 14px 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vc-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px 10px;
+  flex-wrap: wrap;
+}
+
+.vc-seg {
+  display: inline-flex;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
   overflow: hidden;
-  margin-bottom: 12px;
 }
 
-.vc-metric {
-  flex: 1;
-  padding: 7px 10px;
-  border: none;
+.vc-seg button {
+  padding: 6px 12px;
+  border: 0;
   background: #fff;
-  font: inherit;
-  font-size: 13px;
-  color: var(--text);
   cursor: pointer;
+  font: inherit;
+  color: var(--text);
 }
 
-.vc-metric.active {
+.vc-seg button.active {
   background: var(--accent);
   color: #fff;
 }
 
-.vc-legend .legend-title {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin-bottom: 8px;
+#vc-map {
+  height: 640px;
+  background: #f6f9fa;
 }
 
-.vc-legend .legend-bar {
+.vc-legend {
   display: flex;
-  height: 10px;
-  border-radius: 999px;
-  overflow: hidden;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
-.vc-legend .legend-bar span {
+.vc-legend .vc-scale {
+  height: 10px;
+  flex: 1;
+  border-radius: 5px;
+}
+
+#vc-detail {
+  padding: 12px 14px;
+  border-top: 1px solid var(--panel-border);
+  display: none;
+}
+
+#vc-detail.active {
+  display: block;
+}
+
+#vc-detail h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+#vc-detail .vc-dl {
+  max-height: 360px;
+  overflow: auto;
+  font-size: 12.5px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 26px;
+  align-items: start;
+}
+
+#vc-detail .vc-dl .col {
+  min-width: 0;
+}
+
+#vc-detail .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--panel-border);
+}
+
+#vc-detail .row .n {
   flex: 1;
 }
 
-.vc-legend .legend-ticks {
-  position: relative;
-  height: 16px;
-  margin-top: 4px;
-}
-
-.vc-legend .legend-tick {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  font-size: 10.5px;
+#vc-detail .row .v {
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
-.vc-legend .legend-tick.first { transform: none; }
-.vc-legend .legend-tick.last { transform: translateX(-100%); }
-.vc-legend .legend-empty { font-size: 12px; color: var(--text-muted); }
-
-.vc-legend .legend-nodata {
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: 6px;
+.vc-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.vc-legend .legend-nodata i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: #e5e7eb;
-  margin-right: 5px;
-  vertical-align: middle;
-}
-
-.vc-note {
-  margin: 12px 0 0;
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--text-muted);
-}
-
-#vc-summary {
-  left: 16px;
-  top: 232px;
-  width: 300px;
-}
-
-.vc-summary-grid {
+.vc-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
+  padding: 0 14px 14px;
 }
 
 .vc-stat {
   padding: 10px 12px;
-  border-radius: 12px;
-  background: #f6f9fa;
+  border-radius: 8px;
+  background: #f7f9fc;
   border: 1px solid var(--panel-border);
   min-width: 0;
 }
 
-.vc-stat-v {
-  font-size: 19px;
-  font-weight: 700;
+.vc-stat .v {
+  font-size: 20px;
+  font-weight: 650;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.vc-stat-l {
-  font-size: 11px;
+.vc-stat .l {
+  font-size: 11.5px;
   color: var(--text-muted);
-  margin-top: 2px;
 }
 
-#vc-charts {
-  right: 16px;
-  bottom: 16px;
-  width: 420px;
-  padding: 14px 16px 10px;
-}
-
-.vc-chart-wrap {
+.vc-chartwrap {
   position: relative;
-  height: 360px;
+  padding: 6px 14px 16px;
 }
 
-#vc-detail {
-  top: 16px;
-  right: 16px;
-  width: 420px;
-  max-height: calc(100% - 400px);
-  overflow-y: auto;
+.vc-chartwrap canvas {
+  width: 100% !important;
 }
 
-#vc-detail h2 {
-  margin: 0 28px 10px 0;
-  font-size: 16px;
+@media (max-width: 1024px) {
+  #vc-layout { grid-template-columns: 1fr; }
+  #vc-map { height: 480px; }
 }
-
-.vc-sub {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin: 12px 0 6px;
-}
-
-.vc-rows {
-  display: flex;
-  flex-direction: column;
-}
-
-.vc-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 4px 0;
-  border-bottom: 1px dashed var(--panel-border);
-  font-size: 12.5px;
-}
-
-.vc-row-n { min-width: 0; }
-.vc-row-v { font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
-.vc-mut { color: #9aa3af; }
-
-@media (max-width: 900px) {
-  #vc-summary { display: none; }
-  #vc-charts { display: none; }
-  #vc-controls { width: calc(100% - 32px); }
-  #vc-detail { top: auto; bottom: 16px; left: 16px; right: 16px; width: auto; max-height: 45%; }
-}
-
 
 /* ==================== Шапка: «О базе данных», нижняя строка, окно ==================== */
 

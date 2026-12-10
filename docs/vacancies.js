@@ -1,7 +1,7 @@
 const VacanciesView = (() => {
   "use strict";
 
-  const { fmtNumber, fmtCompact, legendHtml } = DataStore;
+  const { fmtNumber } = DataStore;
   const el = (id) => document.getElementById(id);
 
   // YlGnBu — та же шкала, что на вкладке «Карта»
@@ -9,238 +9,191 @@ const VacanciesView = (() => {
   const NO_DATA = "#e5e7eb";
 
   const mapEl = el("vc-map");
-  const legendEl = el("vc-legend");
   const detailEl = el("vc-detail");
-  const detailName = el("vc-detail-name");
+  const detailTitle = el("vc-detail-title");
   const detailBody = el("vc-detail-body");
-  const detailClose = el("vc-detail-close");
-  const summaryGrid = el("vc-summary-grid");
+  const metricSeg = el("vc-metric-seg");
+  const metricHint = el("vc-metric-hint");
+  const legMin = el("vc-leg-min");
+  const legMax = el("vc-leg-max");
+  const legScale = el("vc-leg-scale");
+  const statsEl = el("vc-stats");
 
   const state = {
     initialized: false,
     data: null,
-    byName: new Map(),
+    byName: {},
     map: null,
     geoLayer: null,
-    layers: {},
     metric: "vacancies", // "vacancies" | "salary"
-    selected: null,
-    industryChart: null,
   };
+
+  const fmt = (n) => (n === null || n === undefined ? "—" : fmtNumber(n));
+  const money = (n) => (n === null || n === undefined ? "—" : fmtNumber(n) + " ₽");
+
+  function colorFor(v, min, max) {
+    if (v === null || v === undefined) return NO_DATA;
+    const lv = Math.log1p(v), lmin = Math.log1p(min), lmax = Math.log1p(max);
+    const t = (lv - lmin) / (lmax - lmin || 1);
+    const i = Math.min(COLORS.length - 1, Math.max(0, Math.floor(t * COLORS.length)));
+    return COLORS[i];
+  }
 
   async function init() {
     if (state.initialized) return;
     state.initialized = true;
 
-    const [data, geo] = await Promise.all([DataStore.loadJson("vacancies.json"), DataStore.loadGeo()]);
-    state.data = data;
-    for (const m of data.municipalities) state.byName.set(m.name, m);
+    const [geo, vac] = await Promise.all([DataStore.loadGeo(), DataStore.loadJson("vacancies.json")]);
+    state.data = vac;
+    vac.municipalities.forEach((m) => { state.byName[m.name] = m; });
 
-    bindEvents();
-    renderSummary();
-    initMap(geo);
-    renderIndustries();
-    refresh();
-  }
+    // сводка
+    const t = vac.totals;
+    statsEl.innerHTML = `
+      <div class="vc-stat"><div class="v">${fmt(t.vacancies)}</div><div class="l">вакансий всего</div></div>
+      <div class="vc-stat"><div class="v">${t.municipalities}</div><div class="l">муниципалитетов</div></div>
+      <div class="vc-stat"><div class="v">${t.industries}</div><div class="l">индустрий КИ</div></div>
+      <div class="vc-stat"><div class="v">${money(t.medianSalary)}</div><div class="l">медианная ЗП</div></div>`;
 
-  function valueOf(name) {
-    const m = state.byName.get(name);
-    if (!m) return null;
-    return state.metric === "vacancies" ? m.vacancies : m.medianSalary;
-  }
-
-  function fmtValue(v) {
-    if (v === null || v === undefined) return "нет данных";
-    return state.metric === "vacancies" ? fmtNumber(v) + " вак." : fmtNumber(v) + " ₽";
-  }
-
-  function initMap(geo) {
-    state.map = L.map("vc-map", {
-      zoomControl: false,
-      minZoom: 3,
-    });
-    L.control.zoom({ position: "bottomleft" }).addTo(state.map);
+    // карта
+    state.map = L.map("vc-map", { scrollWheelZoom: true, attributionControl: true });
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      opacity: 0.4,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom: 19,
     }).addTo(state.map);
+
+    drawChoropleth(geo);
+    drawIndustries(vac.industries);
+    drawCities(vac.cities.slice(0, 12));
+
+    metricSeg.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => {
+        metricSeg.querySelectorAll("button").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        state.metric = b.dataset.metric;
+        drawChoropleth(geo);
+      });
+    });
+  }
+
+  function valueOf(rec) {
+    if (!rec) return null;
+    return state.metric === "vacancies" ? rec.vacancies : rec.medianSalary;
+  }
+
+  function drawChoropleth(geo) {
+    if (state.geoLayer) state.map.removeLayer(state.geoLayer);
+    const vals = state.data.municipalities
+      .map((m) => valueOf(m))
+      .filter((v) => v !== null && v !== undefined);
+    const min = Math.min(...vals), max = Math.max(...vals);
+
+    legMin.textContent = state.metric === "vacancies" ? fmt(min) : money(min);
+    legMax.textContent = state.metric === "vacancies" ? fmt(max) : money(max);
+    legScale.style.background = `linear-gradient(90deg, ${COLORS.join(",")})`;
+    metricHint.textContent = state.metric === "vacancies" ? "Число вакансий за 2023" : "Медианная заработная плата, ₽";
 
     state.geoLayer = L.geoJSON(geo, {
-      style: () => ({ fillColor: NO_DATA, fillOpacity: 0.85, weight: 0.8, color: "#94a3b8" }),
-      onEachFeature: (feature, layer) => {
-        const name = feature.properties.QGIS_name;
-        state.layers[name] = layer;
-        layer.on({
-          mouseover: (e) => e.target.setStyle({ weight: 2, color: "#111827" }),
-          mouseout: (e) => e.target.setStyle(e.target._choroplethStyle || { fillColor: NO_DATA, weight: 0.8, color: "#94a3b8", fillOpacity: 0.85 }),
-          click: () => onFeatureClick(name),
-        });
+      style: (f) => {
+        const rec = state.byName[f.properties.QGIS_name];
+        return { color: "#9aa7b5", weight: 0.6, fillColor: rec ? colorFor(valueOf(rec), min, max) : "#e9edf2", fillOpacity: 0.85 };
+      },
+      onEachFeature: (f, layer) => {
+        const rec = state.byName[f.properties.QGIS_name];
+        const lbl = state.metric === "vacancies" ? fmt(rec && rec.vacancies) : money(rec && rec.medianSalary);
+        layer.bindTooltip(`${f.properties.QGIS_name}<br><b>${lbl}</b>`, { sticky: true });
+        layer.on("click", () => showDetail(f.properties.QGIS_name));
       },
     }).addTo(state.map);
-
     state.map.invalidateSize();
-    state.map.fitBounds([[42, 118], [72, 195]], { padding: [10, 10] });
+    state.map.fitBounds(state.geoLayer.getBounds(), { padding: [10, 10] });
   }
 
-  // Классификация по логарифмической шкале (сглаживает выбросы: Владивосток ~6000 на фоне сёл).
-  function computeBreaks() {
-    const vals = state.data.municipalities
-      .map((m) => (state.metric === "vacancies" ? m.vacancies : m.medianSalary))
-      .filter((v) => v !== null && v !== undefined && v > 0)
-      .sort((a, b) => a - b);
-    if (!vals.length) return [];
-    const n = COLORS.length;
-    const raw = [];
-    for (let i = 0; i <= n; i++) raw.push(vals[Math.min(vals.length - 1, Math.round((i / n) * (vals.length - 1)))]);
-    const uniq = raw.filter((v, i) => i === 0 || v > raw[i - 1]);
-    return uniq;
-  }
-
-  function colorFor(v) {
-    if (v === null || v === undefined || v <= 0 || state.breaks.length < 2) return NO_DATA;
-    const classes = state.breaks.length - 1;
-    let k = classes - 1;
-    for (let i = 0; i < classes; i++) {
-      if (v <= state.breaks[i + 1]) { k = i; break; }
-    }
-    return COLORS[Math.round((k * (COLORS.length - 1)) / Math.max(classes - 1, 1))];
-  }
-
-  function refresh() {
-    state.breaks = computeBreaks();
-    state.geoLayer.eachLayer((layer) => {
-      const name = layer.feature.properties.QGIS_name;
-      const v = valueOf(name);
-      const style = { fillColor: colorFor(v), fillOpacity: 0.85, weight: 0.8, color: "#94a3b8" };
-      layer._choroplethStyle = style;
-      layer.setStyle(style);
-      layer.unbindTooltip();
-      layer.bindTooltip(`<b>${name}</b><br>${fmtValue(v)}`, { className: "muni-tooltip", sticky: true });
-    });
-    renderLegend();
-    if (state.selected) renderDetail(state.selected);
-  }
-
-  function renderLegend() {
-    const classes = state.breaks.length - 1;
-    const colors = Array.from({ length: Math.max(classes, 0) }, (_, i) =>
-      COLORS[Math.round((i * (COLORS.length - 1)) / Math.max(classes - 1, 1))]
-    );
-    legendEl.innerHTML = legendHtml({
-      title: state.metric === "vacancies" ? "Число вакансий, 2023" : "Медианная зарплата, ₽",
-      colors,
-      breaks: state.breaks,
-      emptyText: "Нет данных",
-    });
-  }
-
-  function renderSummary() {
-    const t = state.data.totals;
-    const items = [
-      [fmtNumber(t.vacancies), "вакансий всего"],
-      [t.municipalities, "муниципалитетов"],
-      [t.industries, "индустрий КИ"],
-      [fmtNumber(t.medianSalary) + " ₽", "медианная ЗП"],
-    ];
-    summaryGrid.innerHTML = items
-      .map(([v, l]) => `<div class="vc-stat"><div class="vc-stat-v">${v}</div><div class="vc-stat-l">${l}</div></div>`)
-      .join("");
-  }
-
-  function onFeatureClick(name) {
-    state.selected = state.selected === name ? null : name;
-    renderDetail(state.selected);
-  }
-
-  function renderDetail(name) {
-    if (!name) { detailEl.classList.add("hidden"); return; }
-    detailEl.classList.remove("hidden");
-    detailName.textContent = name;
+  function showDetail(name) {
     const d = state.data.detail[name];
-    if (!d) { detailBody.innerHTML = "<i>Нет данных</i>"; return; }
-
-    const jobs = d.jobTitle
-      .map((j) => {
-        const sal = j.salary === null ? "—" : fmtNumber(j.salary) + " ₽";
-        return `<div class="vc-row"><span class="vc-row-n">${j.title} <span class="vc-mut">· ${j.industry}</span></span><span class="vc-row-v">${fmtNumber(j.vacancies)} · ${sal}</span></div>`;
-      })
-      .join("");
-    const emps = (d.employers || [])
-      .map((e) => `<div class="vc-row"><span class="vc-row-n">${e.name}</span></div>`)
-      .join("");
-
-    detailBody.innerHTML = `
-      <div class="vc-sub">Профессии</div>
-      <div class="vc-rows">${jobs}</div>
-      <div class="vc-sub">Крупнейший работодатель</div>
-      <div class="vc-rows">${emps}</div>`;
-  }
-
-  function renderIndustries() {
-    const rows = state.data.industries;
-    state.industryChart = new Chart(el("vc-industries"), {
-      type: "bar",
-      data: {
-        labels: rows.map((r) => truncate(r.label, 24)),
-        datasets: [{ data: rows.map((r) => r.vacancies), backgroundColor: "#2c7fb8", borderRadius: 3 }],
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              title: (items) => rows[items[0].dataIndex].label,
-              label: (c) => fmtNumber(c.raw) + " вакансий",
-            },
-          },
-        },
-        scales: {
-          x: { grid: { color: "#eef1f5" }, ticks: { font: { size: 10 }, callback: (v) => fmtCompact(v) } },
-          y: { grid: { display: false }, ticks: { font: { size: 10 }, autoSkip: false } },
-        },
-      },
+    detailTitle.textContent = name;
+    if (!d) {
+      detailBody.innerHTML = "<i>Нет данных</i>";
+      detailEl.classList.add("active");
+      return;
+    }
+    let left = '<div class="col"><div class="row" style="font-weight:600"><span class="n">Профессия</span><span class="v">вак. / ЗП</span></div>';
+    d.jobTitle.forEach((j) => {
+      left += `<div class="row"><span class="n">${j.title} <span style="color:#8a94a2">· ${j.industry}</span></span><span class="v">${fmt(j.vacancies)} · ${money(j.salary)}</span></div>`;
     });
+    left += "</div>";
+    let right = '<div class="col">';
+    if (d.employers && d.employers.length) {
+      right += '<div class="row" style="font-weight:600"><span class="n">Крупнейший работодатель</span></div>';
+      d.employers.forEach((e) => {
+        right += `<div class="row"><span class="n">${e.name}</span></div>`;
+      });
+    }
+    right += "</div>";
+    detailBody.innerHTML = left + right;
+    detailEl.classList.add("active");
   }
 
-  function wrap(s, max) {
+  function wrapLabel(s, max) {
     const words = String(s).split(" ");
     const lines = [];
     let cur = "";
-    for (const w of words) {
+    words.forEach((w) => {
       if ((cur + " " + w).trim().length > max && cur) { lines.push(cur); cur = w; }
       else cur = (cur + " " + w).trim();
-    }
+    });
     if (cur) lines.push(cur);
     return lines;
   }
 
-  function truncate(s, max) {
-    s = String(s);
-    return s.length > max ? s.slice(0, max - 1).trimEnd() + "…" : s;
+  function drawIndustries(rows) {
+    new Chart(el("vc-ind-chart"), {
+      type: "bar",
+      data: {
+        labels: rows.map((r) => r.label),
+        datasets: [{ data: rows.map((r) => r.vacancies), backgroundColor: "#2c7fb8", borderRadius: 3 }],
+      },
+      options: {
+        indexAxis: "y",
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (c) => fmt(c.raw) + " вакансий",
+              title: (items) => { const l = items[0].label; return Array.isArray(l) ? l.join(" ") : l; },
+            },
+          },
+        },
+        scales: {
+          x: { grid: { color: "#eef1f5" }, ticks: { font: { size: 10 } } },
+          y: {
+            grid: { display: false },
+            ticks: { font: { size: 10 }, autoSkip: false, callback: (val, idx) => wrapLabel(rows[idx] ? rows[idx].label : "", 15) },
+          },
+        },
+      },
+    });
   }
 
-  function bindEvents() {
-    document.querySelectorAll(".vc-metric").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".vc-metric").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.metric = btn.dataset.metric;
-        refresh();
-      });
-    });
-    detailClose.addEventListener("click", () => {
-      state.selected = null;
-      detailEl.classList.add("hidden");
+  function drawCities(rows) {
+    new Chart(el("vc-city-chart"), {
+      type: "bar",
+      data: {
+        labels: rows.map((r) => r.name),
+        datasets: [{ data: rows.map((r) => r.vacancies), backgroundColor: "#2c7fb8", borderRadius: 3 }],
+      },
+      options: {
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => fmt(c.raw) + " вакансий" } } },
+        scales: {
+          x: { ticks: { font: { size: 10 }, maxRotation: 55, minRotation: 35 }, grid: { display: false } },
+          y: { grid: { color: "#eef1f5" } },
+        },
+      },
     });
   }
 
   function onShow() {
-    if (!state.map) return;
-    state.map.invalidateSize();
-    state.map.fitBounds([[42, 118], [72, 195]], { padding: [10, 10] });
+    if (state.map) state.map.invalidateSize();
   }
 
   return { init, onShow };
