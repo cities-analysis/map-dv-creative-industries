@@ -5,6 +5,8 @@ const ChartsView = (() => {
   const el = (id) => document.getElementById(id);
 
   const datasetSelect = el("ch-dataset-select");
+  const classificationField = el("ch-classification-field");
+  const classificationSelect = el("ch-classification-select");
   const indexedField = el("ch-indexed-field");
   const indexedToggle = el("ch-indexed-toggle");
   const categoryField = el("ch-category-field");
@@ -58,6 +60,14 @@ const ChartsView = (() => {
       datasetSelect.appendChild(opt);
     }
 
+    DataStore.bindClassificationSelect(classificationSelect);
+    DataStore.onClassificationChange(() => {
+      if (DataStore.isClassified(state.currentBaseKey)) {
+        updateIndexedField();
+        loadDataKey(DataStore.dataKeyFor(state.currentBaseKey, state.currentIndexed), true);
+      }
+    });
+
     datasetSelect.addEventListener("change", () => selectBaseDataset(datasetSelect.value));
     indexedToggle.addEventListener("change", () => {
       state.currentIndexed = indexedToggle.checked;
@@ -106,11 +116,20 @@ const ChartsView = (() => {
 
   async function selectBaseDataset(baseKey) {
     state.currentBaseKey = baseKey;
-    const meta = DataStore.datasetsMeta[baseKey];
-    indexedField.classList.toggle("hidden", !meta.indexedKey);
+    classificationField.classList.toggle("hidden", !DataStore.isClassified(baseKey));
     state.currentIndexed = false;
     indexedToggle.checked = false;
-    await loadDataKey(baseKey, false);
+    updateIndexedField();
+    await loadDataKey(DataStore.dataKeyFor(baseKey, false), false);
+  }
+
+  function updateIndexedField() {
+    const has = DataStore.hasIndexed(state.currentBaseKey);
+    indexedField.classList.toggle("hidden", !has);
+    if (!has) {
+      state.currentIndexed = false;
+      indexedToggle.checked = false;
+    }
   }
 
   async function loadDataKey(key, preserve) {

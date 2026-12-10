@@ -8,6 +8,7 @@ const CiView = (() => {
   const suggestionsEl = el("ci-muni-suggestions");
   const yearSelect = el("ci-year-select");
   const categorySelect = el("ci-category-select");
+  const classificationSelect = el("ci-classification-select");
   const indexedField = el("ci-indexed-field");
   const indexedToggle = el("ci-indexed-toggle");
   const emptyHint = el("ci-empty-hint");
@@ -103,24 +104,10 @@ const CiView = (() => {
     if (state.initialized) return;
     state.initialized = true;
 
-    const { datasetsMeta } = await DataStore.loadMeta();
-    state.ipData = await DataStore.loadDataset(IP_KEY);
-    state.econData = await DataStore.loadDataset(ORG_KEY);
+    await DataStore.loadMeta();
+    DataStore.bindClassificationSelect(classificationSelect);
+    await loadClassificationData();
     state.munis = state.econData.municipalities;
-
-    const meta = datasetsMeta[ORG_KEY];
-    if (meta.indexedKey) indexedField.classList.remove("hidden");
-
-    const stems = state.econData.categories
-      .map(displayCategory)
-      .filter((s) => s !== TOTAL_STEM)
-      .sort((a, b) => a.localeCompare(b, "ru"));
-    for (const stem of stems) {
-      const opt = document.createElement("option");
-      opt.value = stem;
-      opt.textContent = stem;
-      categorySelect.appendChild(opt);
-    }
 
     for (const y of state.econData.years) {
       const opt = document.createElement("option");
@@ -130,6 +117,11 @@ const CiView = (() => {
     }
     state.currentYear = state.econData.years[state.econData.years.length - 1];
     yearSelect.value = state.currentYear;
+
+    DataStore.onClassificationChange(async () => {
+      await loadClassificationData();
+      render();
+    });
 
     searchInput.addEventListener("input", updateSuggestions);
     searchInput.addEventListener("focus", showAllSuggestions);
@@ -149,8 +141,7 @@ const CiView = (() => {
     });
     indexedToggle.addEventListener("change", async () => {
       state.indexed = indexedToggle.checked;
-      const key = DataStore.dataKeyFor(ORG_KEY, state.indexed);
-      state.econData = await DataStore.loadDataset(key);
+      state.econData = await DataStore.loadDataset(DataStore.dataKeyFor(ORG_KEY, state.indexed));
       render();
     });
 
@@ -159,6 +150,34 @@ const CiView = (() => {
       searchInput.value = DEFAULT_MUNI;
     }
     render();
+  }
+
+  // Загружает данные выбранной классификации и пересобирает список категорий: у каждой
+  // классификации свои категории, поэтому прежний выбор сбрасывается, если такой категории нет.
+  async function loadClassificationData() {
+    if (!DataStore.hasIndexed(ORG_KEY)) {
+      state.indexed = false;
+      indexedToggle.checked = false;
+    }
+    indexedField.classList.toggle("hidden", !DataStore.hasIndexed(ORG_KEY));
+    [state.ipData, state.econData] = await Promise.all([
+      DataStore.loadDataset(DataStore.dataKeyFor(IP_KEY, false)),
+      DataStore.loadDataset(DataStore.dataKeyFor(ORG_KEY, state.indexed)),
+    ]);
+
+    const stems = state.econData.categories
+      .map(displayCategory)
+      .filter((s) => s !== TOTAL_STEM)
+      .sort((a, b) => a.localeCompare(b, "ru"));
+    categorySelect.innerHTML = '<option value="">Все категории</option>';
+    for (const stem of stems) {
+      const opt = document.createElement("option");
+      opt.value = stem;
+      opt.textContent = stem;
+      categorySelect.appendChild(opt);
+    }
+    if (!stems.includes(state.currentStem)) state.currentStem = "";
+    categorySelect.value = state.currentStem;
   }
 
   function onShow() {}

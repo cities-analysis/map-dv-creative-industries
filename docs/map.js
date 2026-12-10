@@ -8,6 +8,8 @@ const MapView = (() => {
 
   const el = (id) => document.getElementById(id);
   const datasetSelect = el("dataset-select");
+  const classificationField = el("classification-field");
+  const classificationSelect = el("classification-select");
   const indexedField = el("indexed-field");
   const indexedToggle = el("indexed-toggle");
   const categoryField = el("category-field");
@@ -51,6 +53,14 @@ const MapView = (() => {
     }
 
     initMap(geo);
+
+    DataStore.bindClassificationSelect(classificationSelect);
+    DataStore.onClassificationChange(() => {
+      if (DataStore.isClassified(state.currentBaseKey)) {
+        updateIndexedField();
+        loadDataKey(DataStore.dataKeyFor(state.currentBaseKey, state.currentIndexed), { preserveSelections: true });
+      }
+    });
 
     datasetSelect.addEventListener("change", () => selectBaseDataset(datasetSelect.value));
     indexedToggle.addEventListener("change", () => {
@@ -142,17 +152,22 @@ const MapView = (() => {
 
   async function selectBaseDataset(baseKey) {
     state.currentBaseKey = baseKey;
-    const meta = DataStore.datasetsMeta[baseKey];
-
-    if (meta.indexedKey) {
-      indexedField.classList.remove("hidden");
-    } else {
-      indexedField.classList.add("hidden");
-    }
+    classificationField.classList.toggle("hidden", !DataStore.isClassified(baseKey));
     state.currentIndexed = false;
     indexedToggle.checked = false;
+    updateIndexedField();
 
-    await loadDataKey(baseKey, { preserveSelections: false });
+    await loadDataKey(DataStore.dataKeyFor(baseKey, false), { preserveSelections: false });
+  }
+
+  // Тумблер «Индексировано» нужен, только если у набора (в выбранной классификации) есть индексированный вариант
+  function updateIndexedField() {
+    const has = DataStore.hasIndexed(state.currentBaseKey);
+    indexedField.classList.toggle("hidden", !has);
+    if (!has) {
+      state.currentIndexed = false;
+      indexedToggle.checked = false;
+    }
   }
 
   async function loadDataKey(key, { preserveSelections }) {

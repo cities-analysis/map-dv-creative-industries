@@ -5,6 +5,9 @@ const DataStore = (() => {
   let datasetsMeta = null;
   let geo = null;
   let municipalities = null;
+  let classifications = null; // { default, items: [{id, title}] }
+  let currentClassification = null;
+  const classificationListeners = [];
   const cache = {};
 
   async function fetchJson(path) {
@@ -18,12 +21,14 @@ const DataStore = (() => {
 
   async function loadMeta() {
     if (!datasetsMeta) {
-      [datasetsMeta, municipalities] = await Promise.all([
+      [datasetsMeta, municipalities, classifications] = await Promise.all([
         fetchJson(DATA_DIR + "datasets.json"),
         fetchJson(DATA_DIR + "municipalities.json"),
+        fetchJson(DATA_DIR + "classifications.json"),
       ]);
+      if (!currentClassification) currentClassification = classifications.default;
     }
-    return { datasetsMeta, municipalities };
+    return { datasetsMeta, municipalities, classifications };
   }
 
   async function loadGeo() {
@@ -42,9 +47,50 @@ const DataStore = (() => {
     return cache[fileName];
   }
 
-  function dataKeyFor(baseKey, indexed) {
+  // Набор данных может существовать в нескольких классификациях КИ (meta.variants):
+  // тогда ключ файла зависит от выбранной классификации.
+  function variantOf(baseKey) {
     const meta = datasetsMeta[baseKey];
-    return indexed && meta.indexedKey ? meta.indexedKey : baseKey;
+    return meta.variants ? meta.variants[currentClassification] || meta.variants[classifications.default] : meta;
+  }
+
+  function dataKeyFor(baseKey, indexed) {
+    const v = variantOf(baseKey);
+    if (indexed && v.indexedKey) return v.indexedKey;
+    return v.key || baseKey;
+  }
+
+  function hasIndexed(baseKey) {
+    return !!variantOf(baseKey).indexedKey;
+  }
+
+  function isClassified(baseKey) {
+    return !!datasetsMeta[baseKey].variants;
+  }
+
+  // Выбор классификации общий для всех вкладок: смена на одной вкладке применяется на остальных.
+  function setClassification(id) {
+    if (id === currentClassification) return;
+    currentClassification = id;
+    for (const fn of classificationListeners) fn(id);
+  }
+
+  function onClassificationChange(fn) {
+    classificationListeners.push(fn);
+  }
+
+  // Заполняет <select> классификациями и держит его в синхроне с общим выбором.
+  function bindClassificationSelect(selectEl) {
+    selectEl.innerHTML = "";
+    for (const c of classifications.items) {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.title;
+      selectEl.appendChild(opt);
+    }
+    selectEl.value = currentClassification;
+    selectEl.addEventListener("change", () => setClassification(selectEl.value));
+    onClassificationChange((id) => (selectEl.value = id));
   }
 
   function displayCategory(cat) {
@@ -134,6 +180,14 @@ const DataStore = (() => {
     loadDataset,
     loadJson,
     dataKeyFor,
+    hasIndexed,
+    isClassified,
+    setClassification,
+    onClassificationChange,
+    bindClassificationSelect,
+    get classification() {
+      return currentClassification;
+    },
     displayCategory,
     defaultCategory,
     fmtNumber,
