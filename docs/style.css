@@ -1153,6 +1153,13 @@ input[type="text"] {
   flex: 1;
 }
 
+#vc-detail .vc-row-emp {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--text-muted);
+}
+
 #vc-detail .row .v {
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);

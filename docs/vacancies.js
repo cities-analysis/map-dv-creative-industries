@@ -176,12 +176,13 @@ const VacanciesView = (() => {
     }
     let left = '<div class="col"><div class="row" style="font-weight:600"><span class="n">Профессия</span><span class="v">вак. / ЗП</span></div>';
     d.jobTitle.forEach((j) => {
-      left += `<div class="row"><span class="n">${j.title} <span style="color:#8a94a2">· ${j.industry}</span></span><span class="v">${fmt(j.vacancies)} · ${money(j.salary)}</span></div>`;
+      const emp = j.employer ? `<div class="vc-row-emp">${j.employer}</div>` : "";
+      left += `<div class="row"><span class="n">${j.title} <span style="color:#8a94a2">· ${j.industry}</span>${emp}</span><span class="v">${fmt(j.vacancies)} · ${money(j.salary)}</span></div>`;
     });
     left += "</div>";
     let right = '<div class="col">';
     if (d.employers && d.employers.length) {
-      right += '<div class="row" style="font-weight:600"><span class="n">Крупнейший работодатель</span></div>';
+      right += '<div class="row" style="font-weight:600"><span class="n">Крупнейшие работодатели</span></div>';
       d.employers.forEach((e) => {
         right += `<div class="row"><span class="n">${e.name}</span></div>`;
       });
