@@ -1131,39 +1131,32 @@ input[type="text"] {
   max-height: 360px;
   overflow: auto;
   font-size: 12.5px;
+}
+
+.vc-tr {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 26px;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--panel-border);
   align-items: start;
 }
 
-#vc-detail .vc-dl .col {
+.vc-tr--head {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  font-weight: 600;
+  border-bottom: 1px solid var(--panel-border);
+  z-index: 1;
+}
+
+.vc-td {
   min-width: 0;
 }
 
-#vc-detail .row {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 3px 0;
-  border-bottom: 1px dashed var(--panel-border);
-}
-
-#vc-detail .row .n {
-  flex: 1;
-}
-
-#vc-detail .vc-row-emp {
-  margin-top: 2px;
-  font-size: 11px;
-  line-height: 1.25;
+.vc-tr--head .vc-td:last-child {
   color: var(--text-muted);
-}
-
-#vc-detail .row .v {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-  white-space: nowrap;
 }
 
 .vc-side {

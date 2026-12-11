@@ -174,21 +174,11 @@ const VacanciesView = (() => {
       detailEl.classList.add("active");
       return;
     }
-    let left = '<div class="col"><div class="row" style="font-weight:600"><span class="n">Профессия</span><span class="v">вак. / ЗП</span></div>';
+    let rows = '<div class="vc-tr vc-tr--head"><span class="vc-td">Профессия</span><span class="vc-td">Крупнейший работодатель</span></div>';
     d.jobTitle.forEach((j) => {
-      const emp = j.employer ? `<div class="vc-row-emp">${j.employer}</div>` : "";
-      left += `<div class="row"><span class="n">${j.title} <span style="color:#8a94a2">· ${j.industry}</span>${emp}</span><span class="v">${fmt(j.vacancies)} · ${money(j.salary)}</span></div>`;
+      rows += `<div class="vc-tr"><span class="vc-td">${j.title} <span style="color:#8a94a2">· ${j.industry}</span></span><span class="vc-td">${j.employer || "—"}</span></div>`;
     });
-    left += "</div>";
-    let right = '<div class="col">';
-    if (d.employers && d.employers.length) {
-      right += '<div class="row" style="font-weight:600"><span class="n">Крупнейшие работодатели</span></div>';
-      d.employers.forEach((e) => {
-        right += `<div class="row"><span class="n">${e.name}</span></div>`;
-      });
-    }
-    right += "</div>";
-    detailBody.innerHTML = left + right;
+    detailBody.innerHTML = rows;
     detailEl.classList.add("active");
   }
 
