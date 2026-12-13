@@ -7,9 +7,10 @@
     charts: document.getElementById("view-charts"),
     ci: document.getElementById("view-ci"),
     vacancies: document.getElementById("view-vacancies"),
+    profiles: document.getElementById("view-profiles"),
     regions: document.getElementById("view-regions"),
   };
-  const modules = { map: MapView, charts: ChartsView, ci: CiView, vacancies: VacanciesView, regions: RegionsView };
+  const modules = { map: MapView, charts: ChartsView, ci: CiView, vacancies: VacanciesView, profiles: ProfilesView, regions: RegionsView };
 
   async function activate(name) {
     tabs.forEach((b) => b.classList.toggle("active", b.dataset.tab === name));

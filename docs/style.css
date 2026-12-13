@@ -1212,6 +1212,40 @@ input[type="text"] {
   #vc-map { height: 480px; }
 }
 
+/* ==================== Профили ==================== */
+
+.pr-page {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px;
+  background: #f4f6f8;
+}
+
+.pr-empty {
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 32px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(20, 40, 70, 0.08);
+}
+
+.pr-empty h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.pr-empty p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
 /* ==================== Шапка: «О базе данных», нижняя строка, окно ==================== */
 
 .tabbar-title[role="button"] { cursor: pointer; }
