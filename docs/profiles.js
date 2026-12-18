@@ -181,8 +181,6 @@ const ProfilesView = (() => {
       center: L.latLng(p.lat, p.lng), text: p.city, color: COLORS[c.q],
     })));
 
-    el('pf-legend-title').textContent = v.short;
-    el('pf-legend-ns-text').textContent = `p-value ≥ ${aStr}`;
     el('pf-info-title').textContent = 'Глобальный индекс Морана';
     el('pf-stats').innerHTML = `
       <div class="kpi-item"><div class="kpi-label">глобальный I</div><div class="kpi-value">${fmt(g.I)}</div></div>
@@ -204,16 +202,10 @@ const ProfilesView = (() => {
       ? `Год данных: ${d.srcYear} · лаг ${d.lag} ${lagWord(d.lag)} (год переменной в модели — ${st.year})`
       : `Год: ${st.year}${d.srcYear ? ` · исходные данные: ${d.srcYear}` : ''}`) +
       (alpha !== 0.05 ? ` · значимость p < ${aStr}` : '');
-    el('pf-read-note').innerHTML = `
-      <b>HH</b> — высокое рядом с высокими; <b>LH</b> — низкое рядом с высокими;
-      <b>LL</b> — низкое рядом с низкими; <b>HL</b> — высокое рядом с низкими.
-      Значимые — p &lt; ${aStr}: крупнее, окрашены и подписаны. Серые — не значимы, белые — нет данных.
-      Наведите курсор на точку.`;
   }
 
   function renderMunicipal(v, d) {
     const mset = st.data.municipal[st.dataset];
-    el('pf-legend-ns-text').textContent = 'p-value ≥ 0,05';
     const rows = d.municipalities;
     const layers = {};
 
@@ -244,7 +236,6 @@ const ProfilesView = (() => {
       .filter((x) => x.c).sort((a, b) => b.c.lat - a.c.lat);
     placeLabels(items.map(({ name, r, c }) => ({ center: c, text: name, color: COLORS[r.q] })));
 
-    el('pf-legend-title').textContent = v.label;
     el('pf-info-title').textContent = mset.label;
     const g = d.global || null;
     if (g) {
@@ -276,11 +267,6 @@ const ProfilesView = (() => {
       'За этот период значимых кластеров (p &lt; 0,05) нет.');
 
     el('pf-hint').textContent = `${mset.matrixLabel} · год ${st.year}`;
-    el('pf-read-note').innerHTML = `
-      <b>HH</b> — высокое рядом с высокими; <b>LH</b> — низкое рядом с высокими;
-      <b>LL</b> — низкое рядом с низкими; <b>HL</b> — высокое рядом с низкими.
-      Значимые (p &lt; 0,05) муниципалитеты окрашены по квадранту, серые — не значимы,
-      светлые — вне расчета. Наведите курсор на муниципалитет.`;
   }
 
   function renderSource() {
