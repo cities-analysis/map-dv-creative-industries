@@ -192,11 +192,53 @@
 
   <!-- ==================== ВКЛАДКА: ПРОФИЛИ ==================== -->
   <div id="view-profiles" class="view">
-    <div class="pr-page">
-      <div class="pr-empty">
-        <h2>Профили</h2>
-        <p>Раздел в разработке. Здесь появятся профили муниципалитетов и регионов.</p>
+    <div id="pf-stage">
+      <div id="pf-map"></div>
+
+      <div id="pf-controls" class="float-card">
+        <div class="float-title">Пространственные кластеры</div>
+        <div class="float-sub">локальный индекс Морана</div>
+        <div class="field">
+          <label for="pf-dataset-select">Набор данных</label>
+          <select id="pf-dataset-select"></select>
+        </div>
+        <div class="field">
+          <label for="pf-var-select">Показатель</label>
+          <select id="pf-var-select"></select>
+        </div>
+        <div class="field">
+          <label for="pf-year-select">Год</label>
+          <select id="pf-year-select"></select>
+        </div>
+        <div class="float-sub" id="pf-hint" style="margin:0"></div>
       </div>
+
+      <div id="pf-zoom" class="float-pill">
+        <button type="button" id="pf-z-in" title="Приблизить">+</button>
+        <button type="button" id="pf-z-out" title="Отдалить">−</button>
+        <button type="button" id="pf-z-reset" title="Показать весь округ">⟲</button>
+      </div>
+
+      <div id="pf-legend" class="float-card">
+        <span class="lt" id="pf-legend-title">—</span>
+        <span class="litem"><span class="dot hh"></span>HH — высокое — высокое</span>
+        <span class="litem"><span class="dot lh"></span>LH — низкое — высокое</span>
+        <span class="litem"><span class="dot ll"></span>LL — низкое — низкое</span>
+        <span class="litem"><span class="dot hl"></span>HL — высокое — низкое</span>
+        <span class="litem"><span class="dot ns"></span><span id="pf-legend-ns-text">p-value &gt; 0,05</span></span>
+        <span class="litem"><span class="dot nd"></span>нет данных</span>
+        <span class="litem"><span class="sw-border"></span>Граница ДФО</span>
+      </div>
+
+      <aside id="pf-info" class="float-card">
+        <div class="float-title" id="pf-info-title">Глобальный индекс Морана</div>
+        <div class="kpi" id="pf-stats"></div>
+        <div class="cluster-line" id="pf-cluster-line"></div>
+        <div class="info-h">Значимые кластеры</div>
+        <div class="sig-list" id="pf-sig-list"></div>
+        <div class="info-h">Как читать</div>
+        <div class="note" id="pf-read-note"></div>
+      </aside>
     </div>
   </div>
 
