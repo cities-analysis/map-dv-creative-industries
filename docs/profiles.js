@@ -275,8 +275,7 @@ const ProfilesView = (() => {
       })),
       'За этот период значимых кластеров (p &lt; 0,05) нет.');
 
-    el('pf-hint').textContent = `${mset.matrixLabel} · год ${st.year}` +
-      (mset.filteredGlobal ? ' · глобальный Моран значим (p < 0,05)' : '');
+    el('pf-hint').textContent = `${mset.matrixLabel} · год ${st.year}`;
     el('pf-read-note').innerHTML = `
       <b>HH</b> — высокое рядом с высокими; <b>LH</b> — низкое рядом с высокими;
       <b>LL</b> — низкое рядом с низкими; <b>HL</b> — высокое рядом с низкими.
