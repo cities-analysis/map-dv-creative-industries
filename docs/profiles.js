@@ -5,6 +5,7 @@ const ProfilesView = (() => {
   const GREY = '#9aa3af';
   const fmt = n => n == null ? '—' : (Math.round(n * 1000) / 1000).toLocaleString('ru-RU');
   const fmtP = n => n == null ? '—' : (n < 0.001 ? '< 0,001' : n.toFixed(3).replace('.', ','));
+  const lagWord = (n) => { n = Math.abs(n); const a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'год' : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 'года' : 'лет'; };
 
   const el = (id) => document.getElementById(id);
   const VIEW_BOUNDS = L.latLngBounds([[42, 118], [72, 195]]);
@@ -197,7 +198,7 @@ const ProfilesView = (() => {
       `За этот год значимых кластеров (p &lt; ${aStr}) нет.`);
 
     el('pf-hint').textContent = (d.lag
-      ? `Год данных: ${d.srcYear} · лаг ${d.lag} года (год переменной в модели — ${st.year})`
+      ? `Год данных: ${d.srcYear} · лаг ${d.lag} ${lagWord(d.lag)} (год переменной в модели — ${st.year})`
       : `Год: ${st.year}${d.srcYear ? ` · исходные данные: ${d.srcYear}` : ''}`) +
       (alpha !== 0.05 ? ` · значимость p < ${aStr}` : '');
     el('pf-read-note').innerHTML = `
