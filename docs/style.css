@@ -1590,3 +1590,78 @@ body.modal-open { overflow: hidden; }
   .cert-info dl { grid-template-columns: 1fr; gap: 0; }
   .cert-info dt { margin-top: 6px; }
 }
+
+/* ==================== Справка о классификациях КИ ==================== */
+
+.class-info-btn {
+  flex: none;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent);
+  font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.class-info-btn:hover {
+  background: #eef4ff;
+  border-color: var(--accent);
+}
+.class-info-btn--inline {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.doc-modal-card {
+  width: min(1100px, 100%);
+  height: min(90vh, 920px);
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 16px;
+}
+.doc-modal-card h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  padding-right: 44px;
+}
+.doc-modal-sub {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.doc-frame-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+.doc-frame-wrap iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+.doc-empty {
+  padding: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.doc-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}

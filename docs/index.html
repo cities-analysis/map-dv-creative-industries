@@ -37,7 +37,10 @@
         </div>
 
         <div class="field hidden" id="classification-field">
-          <label for="classification-select">Классификация КИ</label>
+          <div class="field-label-row">
+            <label for="classification-select">Классификация КИ</label>
+            <button type="button" class="class-info-btn" title="Информация о классификации" aria-label="Информация о классификации">i</button>
+          </div>
           <select id="classification-select"></select>
         </div>
 
@@ -94,7 +97,10 @@
       </div>
 
       <div class="field hidden" id="ch-classification-field">
-        <label for="ch-classification-select">Классификация КИ</label>
+        <div class="field-label-row">
+          <label for="ch-classification-select">Классификация КИ</label>
+          <button type="button" class="class-info-btn" title="Информация о классификации" aria-label="Информация о классификации">i</button>
+        </div>
         <select id="ch-classification-select"></select>
       </div>
 
@@ -164,7 +170,10 @@
         <select id="ci-year-select"></select>
       </div>
       <div class="field">
-        <label for="ci-classification-select">Классификация КИ</label>
+        <div class="field-label-row">
+          <label for="ci-classification-select">Классификация КИ</label>
+          <button type="button" class="class-info-btn" title="Информация о классификации" aria-label="Информация о классификации">i</button>
+        </div>
         <select id="ci-classification-select"></select>
       </div>
       <div class="field checkbox-field hidden" id="ci-indexed-field">
@@ -288,7 +297,7 @@
   <div id="view-vacancies" class="view">
     <div id="vc-page">
       <header id="vc-head">
-        <div class="vc-sub">Креативные индустрии — по классификации ОКВЭД от 21.12.2023.</div>
+        <div class="vc-sub">Креативные индустрии — по классификации Росстата 2024. <button type="button" class="class-info-btn class-info-btn--inline" data-class="2023" title="Посмотреть документ о классификации" aria-label="Посмотреть документ о классификации">i</button></div>
       </header>
 
       <div id="vc-layout">
@@ -380,6 +389,22 @@
   </div>
 </div>
 
+<div id="doc-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+  <div class="modal-backdrop" data-doc-close></div>
+  <div class="modal-card doc-modal-card">
+    <button type="button" class="modal-close" data-doc-close aria-label="Закрыть">×</button>
+    <h2 id="doc-modal-title">Документ</h2>
+    <p class="doc-modal-sub" id="doc-modal-sub"></p>
+    <div class="doc-frame-wrap" id="doc-frame-wrap">
+      <iframe id="doc-frame" title="Нормативный документ" src="about:blank"></iframe>
+    </div>
+    <div class="doc-empty hidden" id="doc-empty">Для этой классификации отдельный документ не предусмотрен.</div>
+    <div class="doc-actions">
+      <a id="doc-open-link" class="btn-link" href="#" target="_blank" rel="noopener">Открыть PDF в новой вкладке</a>
+    </div>
+  </div>
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
@@ -392,6 +417,7 @@
 <script src="vacancies.js"></script>
 <script src="profiles.js"></script>
 <script src="about.js"></script>
+<script src="classdocs.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
