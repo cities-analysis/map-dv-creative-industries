@@ -181,6 +181,7 @@ const ProfilesView = (() => {
       center: L.latLng(p.lat, p.lng), text: p.city, color: COLORS[c.q],
     })));
 
+    el('pf-legend-ns-text').textContent = `p-value ≥ ${aStr}`;
     el('pf-info-title').textContent = 'Глобальный индекс Морана';
     el('pf-stats').innerHTML = `
       <div class="kpi-item"><div class="kpi-label">глобальный I</div><div class="kpi-value">${fmt(g.I)}</div></div>
@@ -206,6 +207,7 @@ const ProfilesView = (() => {
 
   function renderMunicipal(v, d) {
     const mset = st.data.municipal[st.dataset];
+    el('pf-legend-ns-text').textContent = 'p-value ≥ 0,05';
     const rows = d.municipalities;
     const layers = {};
 
