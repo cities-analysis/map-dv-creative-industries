@@ -184,7 +184,7 @@ const ProfilesView = (() => {
     el('pf-stats').innerHTML = `
       <div class="kpi-item"><div class="kpi-label">глобальный I</div><div class="kpi-value">${fmt(g.I)}</div></div>
       <div class="kpi-item"><div class="kpi-label">p-value глобального I</div><div class="kpi-value">${fmtP(g.p)}</div></div>
-      <div class="kpi-item"><div class="kpi-label">городов в расчёте</div><div class="kpi-value">${g.N ?? '—'}</div></div>
+      <div class="kpi-item"><div class="kpi-label">городов в расчете</div><div class="kpi-value">${g.N ?? '—'}</div></div>
       <div class="kpi-item"><div class="kpi-label">значимых городов</div><div class="kpi-value">${sigCities.length}</div></div>`;
     el('pf-cluster-line').textContent =
       `Кластеры (все города): HH ${g.HH ?? '—'} · LH ${g.LH ?? '—'} · LL ${g.LL ?? '—'} · HL ${g.HL ?? '—'}`;
@@ -248,13 +248,13 @@ const ProfilesView = (() => {
       el('pf-stats').innerHTML = `
         <div class="kpi-item"><div class="kpi-label">глобальный I</div><div class="kpi-value">${fmt(g.I)}</div></div>
         <div class="kpi-item"><div class="kpi-label">p-value</div><div class="kpi-value">${fmtP(g.p)}</div></div>
-        <div class="kpi-item"><div class="kpi-label">муниципалитетов в расчёте</div><div class="kpi-value">${g.N ?? mset.n}</div></div>
+        <div class="kpi-item"><div class="kpi-label">муниципалитетов в расчете</div><div class="kpi-value">${g.N ?? mset.n}</div></div>
         <div class="kpi-item"><div class="kpi-label">значимых</div><div class="kpi-value">${sig.length}</div></div>`;
       el('pf-cluster-line').textContent =
         `Кластеры: HH ${cnt.HH} · LH ${cnt.LH} · LL ${cnt.LL} · HL ${cnt.HL} · ${mset.matrixLabel}`;
     } else {
       el('pf-stats').innerHTML = `
-        <div class="kpi-item"><div class="kpi-label">муниципалитетов в расчёте</div><div class="kpi-value">${mset.n}</div></div>
+        <div class="kpi-item"><div class="kpi-label">муниципалитетов в расчете</div><div class="kpi-value">${mset.n}</div></div>
         <div class="kpi-item"><div class="kpi-label">значимых</div><div class="kpi-value">${sig.length}</div></div>
         <div class="kpi-item"><div class="kpi-label">HH · LH</div><div class="kpi-value">${cnt.HH} · ${cnt.LH}</div></div>
         <div class="kpi-item"><div class="kpi-label">LL · HL</div><div class="kpi-value">${cnt.LL} · ${cnt.HL}</div></div>`;
@@ -278,7 +278,7 @@ const ProfilesView = (() => {
       <b>HH</b> — высокое рядом с высокими; <b>LH</b> — низкое рядом с высокими;
       <b>LL</b> — низкое рядом с низкими; <b>HL</b> — высокое рядом с низкими.
       Значимые (p &lt; 0,05) муниципалитеты окрашены по квадранту, серые — не значимы,
-      светлые — вне расчёта. Наведите курсор на муниципалитет.`;
+      светлые — вне расчета. Наведите курсор на муниципалитет.`;
   }
 
   function renderSigList(items, emptyText) {
