@@ -1445,6 +1445,11 @@ input[type="text"] {
   color: var(--text-muted);
 }
 
+#pf-stage .note a {
+  color: var(--accent);
+  word-break: break-word;
+}
+
 #pf-stage .leaflet-tooltip {
   border: none;
   border-radius: 10px;

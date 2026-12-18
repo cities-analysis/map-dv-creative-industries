@@ -3,6 +3,8 @@ const ProfilesView = (() => {
 
   const COLORS = { HH: '#e03131', LH: '#f4a6b8', LL: '#1f6fa8', HL: '#8ec5e8' };
   const GREY = '#9aa3af';
+  const SOURCE_MONO = `<a href="https://doi.org/10.51176/1997-9967-2026-3-104-120" target="_blank" rel="noopener">Antonova I.S. Creative New Industrialization and Economic Development of Single-Industry Towns in the Russian Far East. Economy: strategy and practice. 2026;21(3):104-120. https://doi.org/10.51176/1997-9967-2026-3-104-120</a>`;
+  const SOURCE_MUNI = `Антонова И. С., Лещинская М.А. Доклад на тему: «Социально-экономические и пространственные факторы развития креативных индустрий в муниципалитетах Дальнего Востока» представлен на VI Российском экономическом конгрессе (Москва, 26-30 октября 2026 г.) на двух секциях:<br>• <a href="https://www.econorus.org/con2026/program.phtml?vid=section&amp;eid=1022" target="_blank" rel="noopener">Модернизация отраслей экономики российских регионов</a><br>• <a href="https://www.econorus.org/con2026/program.phtml?vid=section&amp;eid=1168" target="_blank" rel="noopener">Креативное развитие территорий</a>`;
   const fmt = n => n == null ? '—' : (Math.round(n * 1000) / 1000).toLocaleString('ru-RU');
   const fmtP = n => n == null ? '—' : (n < 0.001 ? '< 0,001' : n.toFixed(3).replace('.', ','));
   const lagWord = (n) => { n = Math.abs(n); const a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'год' : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 'года' : 'лет'; };
@@ -82,6 +84,7 @@ const ProfilesView = (() => {
 
     if (st.dataset === 'mono') renderMonocity(v, d);
     else renderMunicipal(v, d);
+    renderSource();
 
     if (st.boundaryLayer) st.boundaryLayer.bringToFront();
   }
@@ -279,6 +282,12 @@ const ProfilesView = (() => {
       <b>LL</b> — низкое рядом с низкими; <b>HL</b> — высокое рядом с низкими.
       Значимые (p &lt; 0,05) муниципалитеты окрашены по квадранту, серые — не значимы,
       светлые — вне расчета. Наведите курсор на муниципалитет.`;
+  }
+
+  function renderSource() {
+    const sEl = el('pf-source');
+    if (!sEl) return;
+    sEl.innerHTML = st.dataset === 'mono' ? SOURCE_MONO : SOURCE_MUNI;
   }
 
   function renderSigList(items, emptyText) {
