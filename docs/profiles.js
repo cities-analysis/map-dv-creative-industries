@@ -7,6 +7,7 @@ const ProfilesView = (() => {
   const SOURCE_MUNI = `Антонова И. С., Лещинская М.А. Доклад на тему: «Социально-экономические и пространственные факторы развития креативных индустрий в муниципалитетах Дальнего Востока» представлен на VI Российском экономическом конгрессе (Москва, 26-30 октября 2026 г.) на двух секциях:<br>• <a href="https://www.econorus.org/con2026/program.phtml?vid=section&amp;eid=1022" target="_blank" rel="noopener">Модернизация отраслей экономики российских регионов</a><br>• <a href="https://www.econorus.org/con2026/program.phtml?vid=section&amp;eid=1168" target="_blank" rel="noopener">Креативное развитие территорий</a>`;
   const fmt = n => n == null ? '—' : (Math.round(n * 1000) / 1000).toLocaleString('ru-RU');
   const fmtP = n => n == null ? '—' : (n < 0.001 ? '< 0,001' : n.toFixed(3).replace('.', ','));
+  const pText = (n) => n == null ? 'p=—' : (n < 0.001 ? 'p < 0,001' : 'p=' + n.toFixed(3).replace('.', ','));
   const lagWord = (n) => { n = Math.abs(n); const a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'год' : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 'года' : 'лет'; };
 
   const el = (id) => document.getElementById(id);
@@ -173,7 +174,7 @@ const ProfilesView = (() => {
       }).addTo(st.markers);
       marker.bindTooltip(
         `<b>${p.city}</b><br>${p.region}` +
-        (c ? `<br>${c.q}, p=${fmtP(c.p)}, ${v.short}=${fmt(c.value)}` : '<br>нет данных'),
+        (c ? `<br>${c.q}, ${pText(c.p)}, ${v.short}=${fmt(c.value)}` : '<br>нет данных'),
         { sticky: true }
       );
     });
@@ -197,7 +198,7 @@ const ProfilesView = (() => {
       .sort((a, b) => a.c.p - b.c.p)
       .map(({ p, c }) => ({
         name: p.city, color: COLORS[c.q],
-        meta: `${p.region} · ${c.q}, p=${fmtP(c.p)}, ${v.short}=${fmt(c.value)}`,
+        meta: `${p.region} · ${c.q}, ${pText(c.p)}, ${v.short}=${fmt(c.value)}`,
       })),
       `За этот год значимых кластеров (p &lt; ${aStr}) нет.`);
 
@@ -226,7 +227,7 @@ const ProfilesView = (() => {
         if (!r) return;
         layers[name] = layer;
         layer.bindTooltip(
-          `<b>${name}</b><br>${r.region}<br>${r.q || 'p > 0,05'}, p=${fmtP(r.p)}, ${v.label}=${fmt(r.value)}`,
+          `<b>${name}</b><br>${r.region}<br>${r.q || 'p > 0,05'}, ${pText(r.p)}, ${v.label}=${fmt(r.value)}`,
           { sticky: true }
         );
       },
@@ -266,7 +267,7 @@ const ProfilesView = (() => {
       })
       .map(([name, r]) => ({
         name, color: COLORS[r.q],
-        meta: `${r.region} · ${r.q}, p=${fmtP(r.p)}, ${v.label}=${fmt(r.value)}`,
+        meta: `${r.region} · ${r.q}, ${pText(r.p)}, ${v.label}=${fmt(r.value)}`,
       })),
       'За этот период значимых кластеров (p &lt; 0,05) нет.');
 
