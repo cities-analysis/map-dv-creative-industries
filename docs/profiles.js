@@ -159,15 +159,17 @@ const ProfilesView = (() => {
     const sigCities = [];
     st.points.forEach((p) => {
       const c = cityData[p.city];
-      let fill = '#ffffff', radius = 5.5;
+      let fill = '#ffffff', radius = 6.5, stroke = '#6b7280', strokeWeight = 2;
       if (c) {
         const sig = c.p != null && c.p < alpha;
         fill = sig ? COLORS[c.q] : GREY;
         radius = sig ? 9 : 6;
+        stroke = '#ffffff';
+        strokeWeight = 2;
         if (sig) sigCities.push({ p, c });
       }
       const marker = L.circleMarker([p.lat, p.lng], {
-        radius, fillColor: fill, color: '#ffffff', weight: 2, fillOpacity: 1, opacity: 1,
+        radius, fillColor: fill, color: stroke, weight: strokeWeight, fillOpacity: 1, opacity: 1,
       }).addTo(st.markers);
       marker.bindTooltip(
         `<b>${p.city}</b><br>${p.region}` +
