@@ -53,7 +53,7 @@ const ProfilesView = (() => {
       const o = document.createElement('option');
       o.value = y;
       const d = v.byYear[y];
-      o.textContent = y + (d.srcYear && String(d.srcYear) !== String(y) ? ` (данные за ${d.srcYear})` : '');
+      o.textContent = y + (!d.lag && d.srcYear && String(d.srcYear) !== String(y) ? ` (данные за ${d.srcYear})` : '');
       ySel.appendChild(o);
     });
     ySel.value = v.years[v.years.length - 1];
@@ -196,7 +196,9 @@ const ProfilesView = (() => {
       })),
       `За этот год значимых кластеров (p &lt; ${aStr}) нет.`);
 
-    el('pf-hint').textContent = `Год: ${st.year}${d.srcYear ? ` · исходные данные: ${d.srcYear}` : ''}` +
+    el('pf-hint').textContent = (d.lag
+      ? `Год данных: ${d.srcYear} · лаг ${d.lag} года (год переменной в модели — ${st.year})`
+      : `Год: ${st.year}${d.srcYear ? ` · исходные данные: ${d.srcYear}` : ''}`) +
       (alpha !== 0.05 ? ` · значимость p < ${aStr}` : '');
     el('pf-read-note').innerHTML = `
       <b>HH</b> — высокое рядом с высокими; <b>LH</b> — низкое рядом с высокими;
