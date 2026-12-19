@@ -3,6 +3,7 @@ const ProfilesView = (() => {
 
   const COLORS = { HH: '#e03131', LH: '#f4a6b8', LL: '#1f6fa8', HL: '#8ec5e8' };
   const GREY = '#9aa3af';
+  const FIGURE_CITY = 'Северобайкальск';
   const SOURCE_MONO = `<a href="https://doi.org/10.51176/1997-9967-2026-3-104-120" target="_blank" rel="noopener">Antonova I.S. Creative New Industrialization and Economic Development of Single-Industry Towns in the Russian Far East. Economy: strategy and practice. 2026;21(3):104-120. https://doi.org/10.51176/1997-9967-2026-3-104-120</a>`;
   const SOURCE_MUNI = `Антонова И. С., Лещинская М.А. Доклад на тему: «Социально-экономические и пространственные факторы развития креативных индустрий в муниципалитетах Дальнего Востока» представлен на VI Российском экономическом конгрессе (Москва, 26-30 октября 2026 г.) на двух секциях:<br>• <a href="https://www.econorus.org/con2026/program.phtml?vid=section&amp;eid=1022" target="_blank" rel="noopener">Модернизация отраслей экономики российских регионов</a><br>• <a href="https://www.econorus.org/con2026/program.phtml?vid=section&amp;eid=1168" target="_blank" rel="noopener">Креативное развитие территорий</a>`;
   const fmt = n => n == null ? '—' : (Math.round(n * 1000) / 1000).toLocaleString('ru-RU');
@@ -177,6 +178,7 @@ const ProfilesView = (() => {
         (c ? `<br>${c.q}, ${pText(c.p)}, ${v.short}=${fmt(c.value)}` : '<br>нет данных'),
         { sticky: true }
       );
+      if (p.city === FIGURE_CITY) marker.on('click', openFigure);
     });
 
     sigCities.sort((a, b) => b.p.lat - a.p.lat);
@@ -274,6 +276,22 @@ const ProfilesView = (() => {
     el('pf-hint').textContent = `${mset.matrixLabel} · год ${st.year}`;
   }
 
+  function openFigure() {
+    const m = el('pf-figure-modal');
+    if (!m) return;
+    m.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    const btn = m.querySelector('.modal-close');
+    if (btn) btn.focus();
+  }
+
+  function closeFigure() {
+    const m = el('pf-figure-modal');
+    if (!m || m.classList.contains('hidden')) return;
+    m.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+  }
+
   function renderSource() {
     const sEl = el('pf-source');
     if (!sEl) return;
@@ -333,6 +351,16 @@ const ProfilesView = (() => {
     el('pf-z-in').onclick = () => st.map.zoomIn();
     el('pf-z-out').onclick = () => st.map.zoomOut();
     el('pf-z-reset').onclick = () => resetView(true);
+
+    const figModal = el('pf-figure-modal');
+    if (figModal) {
+      figModal.addEventListener('click', (e) => {
+        if (e.target.closest('[data-figure-close]')) closeFigure();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !figModal.classList.contains('hidden')) closeFigure();
+      });
+    }
 
     render();
     st.initialized = true;

@@ -1670,3 +1670,24 @@ body.modal-open { overflow: hidden; }
   display: flex;
   justify-content: flex-end;
 }
+
+/* ==================== Рисунок Северобайкальска ==================== */
+
+.figure-modal-card {
+  width: min(1200px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+}
+.figure-modal-card h2 {
+  margin-bottom: 12px;
+  padding-right: 44px;
+}
+.figure-wrap {
+  margin-top: 4px;
+}
+.figure-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
